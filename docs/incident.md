@@ -33,3 +33,18 @@ isn't enough. You have to change (rotate) the key.
 1. Use a gitleaks pre-commit hook to block secrets before committing
 2. Turn on GitHub secret scanning and push protection
 3. Keep secrets in a .env file and add .env to .gitignore
+
+## Follow-up: 2026-12-30
+A later check found the key still in the history of the main branch, in commit
+17445e2. The cleaned history from 2026-10-31 was either never live on GitHub or
+was overwritten by a later push. Because of this, the secret-scan workflow had
+been failing.
+
+The key was fake, so nothing was exposed. I kept the history as it is and
+recorded this one finding as an exception in .gitleaksignore. The scan still
+fails if it finds any other secret.
+
+With a real key, I would have rotated it first, then cleaned the history again.
+
+**Lesson:** after a force-push, make a fresh clone from GitHub and scan that.
+A clean scan of the local copy doesn't prove the remote is clean.
